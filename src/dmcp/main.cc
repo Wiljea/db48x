@@ -414,6 +414,13 @@ void program_init()
     load_system_state();
     load_saved_keymap();
 
+    // NE PAS COMMITER : ecart volontaire pour la version des testeurs.
+    // Contourne l'issue #1758 - une inconnue d'equation portant un nom de
+    // constante (gamma, F, sigma, R, k...) fait echouer Root. Le reglage est
+    // impose ICI, apres le chargement de l'etat : une valeur par defaut dans
+    // settings::settings() est defaite par tout etat sauvegarde auparavant.
+    Settings.ExplicitConstants(true);
+
     // Enable wakeup each minute (for clock update)
     SET_ST(STAT_CLK_WKUP_ENABLE);
 }

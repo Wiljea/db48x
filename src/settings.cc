@@ -76,7 +76,13 @@ settings::settings() :
 #include "ids.tbl"
 
         reserved(false)
-{}
+{
+    // NE PAS COMMITER : ecart volontaire pour la version des testeurs.
+    // Contourne l'issue #1758 - une inconnue d'equation portant un nom de
+    // constante (gamma, F, sigma, R, k...) fait echouer Root avec
+    // « Bad argument type ». A retirer des que le coeur est corrige.
+    ExplicitConstants_bit = true;
+}
 
 
 uint settings::hash() const

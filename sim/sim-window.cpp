@@ -235,6 +235,22 @@ MainWindow::MainWindow(QWidget *parent, bool console)
         QResizeEvent initialResize(size(), size());
         resizeEvent(&initialResize);
     }
+
+    // NE PAS COMMITER : ecart volontaire pour la version des testeurs.
+    // La disposition est calculee a la main dans resizeEvent. Au demarrage,
+    // elle tourne avant que la geometrie finale ne soit connue : l'ecran
+    // 400x240 mord alors sur la ligne d'etat. Un recalcul differe, une fois
+    // la fenetre reellement affichee, donne le meme resultat qu'un retour
+    // d'arriere-plan, qui lui est correct. Repris de testeurs-dev le
+    // 2026-10-09 (barre d'etat noire chez Eric Rechlin en 0.9.20-295).
+    QTimer::singleShot(0, this, [this]() {
+        QResizeEvent ev(size(), size());
+        resizeEvent(&ev);
+    });
+    QTimer::singleShot(400, this, [this]() {
+        QResizeEvent ev(size(), size());
+        resizeEvent(&ev);
+    });
 #ifdef ANDROID
     extract_android_assets();
 
@@ -532,6 +548,13 @@ void MainWindow::handleAppStateChange(Qt::ApplicationState state)
     if (state == Qt::ApplicationActive)
     {
         isSaved = false;
+
+        // NE PAS COMMITER : voir le constructeur, meme raison. Le retour a
+        // l'avant-plan est le seul moment ou la disposition se calculait
+        // juste ; on la recalcule donc explicitement ici aussi.
+        QResizeEvent ev(size(), size());
+        resizeEvent(&ev);
+
         record(sim_window, "Foreground: show/raise/invalidate geometry=%dx%d",
                width(), height());
 

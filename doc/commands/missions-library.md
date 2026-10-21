@@ -59,6 +59,10 @@ stack and restore your own settings, for instance with SFP 24 Precision.
 
 `t1lo t1hi stay` → `{ t1 t2 stay t3 t4 ΔVout ΔVret ΔVtot }`
 
+Without three numbers on the stack, RTPlan stops at once with a message that
+recalls its arguments and gives an example, leaving the stack and the settings
+unchanged.
+
 ```rpl
 1 'AstronTXPrecision' STO
 2459030 2459075 500 ⓁRTPlan
@@ -84,6 +88,10 @@ instead, the hardware floating point mode and the 15 digits stay on: clear the
 stack and restore your own settings, for instance with SFP 24 Precision.
 
 `t3lo t3hi` → `{ t3 tv t4 ΔVTEI matchErr turnReq turnMax tof }`
+
+Without two numbers on the stack, RTPlanOpp stops at once with a message that
+recalls its arguments and gives an example, leaving the stack and the settings
+unchanged.
 
 ```rpl
 @ The rounding hides minor differences between platforms for hw_double
