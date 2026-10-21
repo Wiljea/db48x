@@ -81,7 +81,7 @@ android {
         applicationId "org.db50x"
         minSdkVersion qtMinSdkVersion
         // Use Qt's target SDK, but ensure minimum of 35 for Google Play Store (Android 15)
-        targetSdkVersion Math.max(qtTargetSdkVersion as Integer, 35)
+        targetSdkVersion qtTargetSdkVersion
         ndk.abiFilters = qtTargetAbiList.split(",")
     }
 
