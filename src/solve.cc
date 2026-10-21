@@ -267,6 +267,24 @@ static algebraic_p guess_distance(algebraic_r value, algebraic_r guess)
 }
 
 
+static bool solver_guess_changes(object_p guess)
+// ----------------------------------------------------------------------------
+//   Check if a guess has an uncertainty or bounds, without allocating
+// ----------------------------------------------------------------------------
+{
+    if (guess)
+        if (unit_p u = guess->as<unit>())
+            guess = u->value();
+    if (!guess)
+        return false;
+    object::id ty = guess->type();
+    return (ty == object::ID_uncertain ||
+            ty == object::ID_range     ||
+            ty == object::ID_drange    ||
+            ty == object::ID_prange);
+}
+
+
 static algebraic_p solver_guess(algebraic_r guess)
 // ----------------------------------------------------------------------------
 //   A guess with an uncertainty starts from its average, bounds bracket it
@@ -274,8 +292,10 @@ static algebraic_p solver_guess(algebraic_r guess)
 //   The solving menu takes the value of the variable as a guess, and that
 //   value may be a measurement such as 3.29±σ0.01_mm. Bounds, a…b, a±b or
 //   a±p%, are stored as their low and high values, and give the same
-//   bracket as a list { low high }.
+//   bracket as a list { low high }. Other guesses are returned unchanged.
 {
+    if (!solver_guess_changes(guess))
+        return guess;
     algebraic_g value = guess;
     unit_g      u     = unit::get(value);
     if (u)
@@ -286,7 +306,8 @@ static algebraic_p solver_guess(algebraic_r guess)
     object::id ty = value->type();
     if (ty == object::ID_uncertain)
     {
-        algebraic_g avg = uncertain_p(+value)->average();
+        uncertain_g uv  = uncertain_p(+value);
+        algebraic_g avg = uv->average();
         return u ? unit::simple(avg, u->uexpr()) : +avg;
     }
     if (ty == object::ID_range ||
@@ -978,8 +999,13 @@ algebraic_p Root::solve(algebraic_g &eq,
     // Guesses with an uncertainty or bounds, e.g. from the solving menu
     if (list_g guesses = guess->as_array_or_list())
     {
-        if (list_p normalized = list::map(solver_guess, guesses, 1))
-            guess = normalized;
+        bool changes = false;
+        for (object_p item : *guesses)
+            if (solver_guess_changes(item))
+                changes = true;
+        if (changes)
+            if (list_p normalized = list::map(solver_guess, guesses, 1))
+                guess = normalized;
     }
     else
     {
