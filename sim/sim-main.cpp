@@ -49,6 +49,7 @@
 #include <QFont>
 #include <QFontDatabase>
 #include <QStandardPaths>
+#include <QStyleHints>
 #include <QWindow>
 
 RECORDER(options, 32, "Information about command line options");
@@ -635,6 +636,11 @@ int main(int argc, char *argv[])
     QDir::current().mkdir("screens");
 
     QApplication a(argc, argv);
+#if defined(ANDROID) && QT_VERSION >= 0x060800
+    // The calculator is dark: ask for light icons in the Android status bar,
+    // which Qt draws dark on a dark background for a light color scheme
+    QGuiApplication::styleHints()->setColorScheme(Qt::ColorScheme::Dark);
+#endif // ANDROID
     configure_fonts(a);
     MainWindow w(nullptr, rplcmds.headless);
     w.show();
