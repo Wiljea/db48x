@@ -1435,6 +1435,17 @@ void set_reset_state_file(const char * str)
 //   Save the name of the state file to restore on reset
 // ----------------------------------------------------------------------------
 {
+#ifdef ANDROID
+    // A file chosen in the Android file dialog is a content:// address. The
+    // state is saved to or loaded from it, but it cannot become the state
+    // file of the calculator: at the next start it would not be recognized
+    // as a state file, and every save would open the dialog again.
+    if (str && strstr(str, "://"))
+    {
+        record(dmcp, "Not saving %s as state file", str);
+        return;
+    }
+#endif // ANDROID
     ui_save_setting("state", str);
     record(dmcp, "Setting saved state: %s", str);
 }
