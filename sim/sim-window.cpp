@@ -142,13 +142,13 @@ MainWindow::MainWindow(QWidget *parent, bool console)
     // engine's EXIT_PGM handler in main.cc actually writes a state file
     // (it's a no-op when no path has been configured). The file lives
     // under the app data dir; QDir::setCurrent() is already pointed there.
-    // On Android, a path chosen in the file dialog is a content:// address,
-    // which cannot be reopened as the state file at the next start: such a
-    // setting (written before set_reset_state_file ignored it) is reset too.
+    // On Android, a file chosen in the file dialog has no .48S extension and
+    // cannot be the state file: such a setting (written before
+    // set_reset_state_file ignored it) is reset too.
     QString statePath = QSettings().value("state").toString();
     if (statePath.isEmpty()
 #ifdef ANDROID
-        || statePath.contains("://")
+        || !statePath.endsWith(".48s", Qt::CaseInsensitive)
 #endif // ANDROID
         )
     {
