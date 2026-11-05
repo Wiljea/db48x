@@ -87,11 +87,13 @@ struct fraction : algebraic
     ularge denominator_value() const;
 
     bool is_zero() const { return numerator()->is_zero(); }
-    bool is_one()  const { return numerator()->is_same_as(denominator()); }
+    bool is_one()  const { return numerator_value() == denominator_value(); }
 
     ularge as_unsigned() const
     {
-        return numerator()->value<ularge>() / denominator()->value<ularge>();
+        // Read the values in place: allocating the numerator and denominator
+        // may run the garbage collector between the two calls
+        return numerator_value() / denominator_value();
     }
 
     static fraction_p make(integer_r n, integer_r d);
@@ -156,7 +158,12 @@ struct big_fraction : fraction
 
     ularge as_unsigned() const
     {
-        return numerator()->value<ularge>() / denominator()->value<ularge>();
+        // Allocating the denominator may run the garbage collector, which
+        // could move this fraction and recycle the numerator
+        big_fraction_g self = this;
+        bignum_g       num  = self->numerator();
+        bignum_g       den  = self->denominator();
+        return num->value<ularge>() / den->value<ularge>();
     }
 
 public:
