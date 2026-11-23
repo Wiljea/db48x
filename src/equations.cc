@@ -1470,6 +1470,43 @@ static const cstring basic_equations[] =
     "Van ’t Hoff",  "{ "
     "  'Keq2=Keq1·EXP((ΔHr_(J/mol))/(ⒸR·(Teq1_K))-(ΔHr_(J/mol))/(ⒸR·(Teq2_K)))' "
     "}",
+    "Chemistry/Kinetics", nullptr,
+    "First Order Reaction",  "{ "
+    "  '(cAt_(mol/l))=(cA0_(mol/l))·EXP(-(kr1_(s^-1))·(trx_s))' "
+    "  '(thalf_s)=LN(2)/(kr1_(s^-1))' "
+    "}",
+    "Second Order Reaction",  "{ "
+    "  '(cA0_(mol/l))=(cAt_(mol/l))·(1+(kr2_(l/(mol*s)))·(cA0_(mol/l))·(trx_s))' "
+    "  '(thalf_s)=1/((kr2_(l/(mol*s)))·(cA0_(mol/l)))' "
+    "}",
+    "Zero Order Reaction",  "{ "
+    "  '(cAt_(mol/l))=(cA0_(mol/l))-(kr0_(mol/(l*s)))·(trx_s)' "
+    "  '(thalf_s)=(cA0_(mol/l))/(2·(kr0_(mol/(l*s))))' "
+    "}",
+    "Arrhenius",  "{ "
+    "  'kT2=kT1·EXP((Eact_(J/mol))/(ⒸR·(Teq1_K))-(Eact_(J/mol))/(ⒸR·(Teq2_K)))' "
+    "  'kT1=Afr·EXP(-(Eact_(J/mol))/(ⒸR·(Teq1_K)))' "
+    "}",
+    "Eyring",  "{ "
+    "  '(kEy_(s^-1))=Ⓒk·(Teq_K)/Ⓒh·EXP(-(ΔGa_(J/mol))/(ⒸR·(Teq_K)))' "
+    "}",
+    "Michaelis Menten",  "{ "
+    "  '(v0_(mol/(l*s)))=(Vmax_(mol/(l*s)))·(cS_(mol/l))/((KMm_(mol/l))+(cS_(mol/l)))' "
+    "}",
+    "Chemistry/Thermochemistry", nullptr,
+    "Hess’s Law",  "{ "
+    "  '(ΔHr_(J/mol))=nh1·(ΔH1_(J/mol))+nh2·(ΔH2_(J/mol))+nh3·(ΔH3_(J/mol))' "
+    "}",
+    "Formation Enthalpies",  "{ "
+    "  '(ΔHr_(J/mol))=νP1·(HfP1_(J/mol))+νP2·(HfP2_(J/mol))-νR1·(HfR1_(J/mol))-νR2·(HfR2_(J/mol))' "
+    "}",
+    "Kirchhoff’s Law",  "{ "
+    "  '(ΔHk2_(J/mol))=(ΔHk1_(J/mol))+(ΔCpr_(J/(mol*K)))·(Teq2_K)-(ΔCpr_(J/(mol*K)))·(Teq1_K)' "
+    "}",
+    "Gibbs Energy",  "{ "
+    "  '(ΔGr_(J/mol))=(ΔHr_(J/mol))-(ΔSr_(J/(mol*K)))·(Teq_K)' "
+    "  '(ΔHr_(J/mol))=(ΔSr_(J/(mol*K)))·(Tsp_K)' "
+    "}",
     "Chemistry/Acids & Bases", nullptr,
     "pH & pOH",  "{ "
     "  '(cH3O_(mol/l))=(1_(mol/l))·10^(-pH)' "
@@ -1502,6 +1539,10 @@ static const cstring basic_equations[] =
     "  '(Cacid_(mol/l))=(nacid_mol)/(Vsn_l)' "
     "  '(Cbase_(mol/l))=(nbase_mol)/(Vsn_l)' "
     "  '(Cbase_(mol/l))=(Cacid_(mol/l))·10^(pH-pKa)' "
+    "}",
+    "Buffer Capacity",  "{ "
+    "  'Ka=10^(-pKa)' "
+    "  '(βbuf_(mol/l))=LN(10)·((1_(mol/l))·10^(pH-ⒸpKwH2O)+(1_(mol/l))·10^(-pH)+(Cbuf_(mol/l))·Ka·10^(-pH)/(Ka+10^(-pH))^2)' "
     "}",
     "Chemistry/Polyprotic Acids", nullptr,
     "Diprotic Acid",  "{ "
@@ -1547,6 +1588,39 @@ static const cstring basic_equations[] =
     "  '(cXi_(mol/l))=(cXs_(mol/l))·(VXs_ml)/((VMs_ml)+(VXs_ml))' "
     "  'Qsp=((cMi_(mol/l))/(1_(mol/l)))^νM·((cXi_(mol/l))/(1_(mol/l)))^νX' "
     "  'SIp=LOG(Qsp/Ksp)' "
+    "}",
+    "Chemistry/Electrochemistry", nullptr,
+    "Cell Potential",  "{ "
+    "  '(Ecl0_V)=(Ecat0_V)-(Eano0_V)' "
+    "  '(ΔG0_(J/mol))=-nel·ⒸF·(Ecl0_V)' "
+    "  'Keq=EXP(nel·ⒸF·(Ecl0_V)/(ⒸR·(Teq_K)))' "
+    "}",
+    "Nernst Equation",  "{ "
+    "  'Qr=EXP(nel·ⒸF·((Ecl0_V)-(Ecl_V))/(ⒸR·(Teq_K)))' "
+    "}",
+    "Electrolysis",  "{ "
+    "  '(Qel_C)=(Iel_A)·(tel_s)' "
+    "  '(nelm_mol)=(Qel_C)/ⒸF' "
+    "  '(mdep_g)=(nelm_mol)/zel·(MMsl_(g/mol))' "
+    "}",
+    "Molar Conductivity",  "{ "
+    "  '(Λmc_(S*cm^2/mol))=(κel_(S/cm))/(Csl_(mol/l))' "
+    "  '(Λmc_(S*cm^2/mol))=(Λm0_(S*cm^2/mol))-(Kkr_(S*cm^2/mol))·√((Csl_(mol/l))/(1_(mol/l)))' "
+    "}",
+    "Chemistry/Gas Mixtures", nullptr,
+    "Dalton’s Law",  "{ "
+    "  '(ngt_mol)=(ng1_mol)+(ng2_mol)+(ng3_mol)' "
+    "  '(Ptot_kPa)·(Vg_l)=(ngt_mol)·ⒸR·(Tg_K)' "
+    "  'xg1=(ng1_mol)/(ngt_mol)' "
+    "  'xg2=(ng2_mol)/(ngt_mol)' "
+    "  '(Pg1_kPa)=xg1·(Ptot_kPa)' "
+    "  '(Pg2_kPa)=xg2·(Ptot_kPa)' "
+    "}",
+    "Graham’s Law",  "{ "
+    "  'rg1·√((MMg1_(g/mol))/(MMg2_(g/mol)))=rg2' "
+    "}",
+    "Henry’s Law",  "{ "
+    "  '(Cg_(mol/l))=(kHen_(mol/(l*kPa)))·(Pg_kPa)' "
     "}",
     "Chemistry/Spectrophotometry", nullptr,
     "Beer Lambert Law",  "{ "
