@@ -129,7 +129,12 @@ macx:DEFINES += _WCHAR_T_DEFINED
 # Configure help file
 DEFINES += 	HELPFILE_NAME=\\\"help/db48x.md\\\"
 DEFINES += 	HELPINDEX_NAME=\\\"help/db48x.idx\\\"
-DEFINES +=      MEMORY=1000
+# NE PAS COMMITER EN AMONT : ecart volontaire pour la version des testeurs.
+# Sur Android, 16 Mo au lieu de 1000 Ko : relire un etat demande environ deux
+# fois la taille de son texte, et un etat de 961 Ko (30 000 tirages dans SigmaData)
+# etait sauvegarde puis refuse au lancement par "Out of memory".
+android:  DEFINES += MEMORY=16000
+!android: DEFINES += MEMORY=1000
 
 color:DEFINES += CONFIG_COLOR
 

@@ -44,7 +44,8 @@ DEFINES-=HELPINDEX_NAME=\\\"help/db48x.idx\\\"
 DEFINES+=HELPFILE_NAME=\\\"help/db50x.md\\\"
 DEFINES+=HELPINDEX_NAME=\\\"help/db50x.idx\\\"
 DEFINES-=MEMORY=100
-DEFINES+=MEMORY=1000
+# NE PAS COMMITER EN AMONT : sur Android, db48x.pro donne deja MEMORY=16000
+!android: DEFINES+=MEMORY=1000
 INCLUDEPATH -= ../src/dm42
 INCLUDEPATH += ../src/dm32
 
