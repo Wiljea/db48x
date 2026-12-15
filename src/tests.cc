@@ -13326,7 +13326,7 @@ void tests::constants_operations()
     step("Test silver ratio")
         .test(CLEAR, "\"δₛ\" CONST", ENTER).expect("2.41421 35623 7");
     step("Test atomic mass unit energy equivalent")
-        .test(CLEAR, "\"uc²\" CONST", ENTER).expect("1.49241 80876 9⁳⁻¹⁰ J");
+        .test(CLEAR, "\"uc²\" CONST", ENTER).expect("1.49241 80876 8⁳⁻¹⁰ J");
     step("Test neutron-proton mass ratio")
         .test(CLEAR, "\"mnmp\" CONST", ENTER).expect("1.00137 84194 6");
     step("Test electron magnetic moment / Bohr magneton ratio")
@@ -13729,8 +13729,8 @@ void tests::constants_menu()
         .fkey(2).expect("1.66053 90689 2⁳⁻²⁷±5.1⁳⁻³⁷ kg");
     step("Mass unit energy equivalent")
         .fkey(0).expect("uc²")
-        .fkey(1).expect("1.49241 80876 9⁳⁻¹⁰ J")
-        .fkey(2).expect("1.49241 80876 9⁳⁻¹⁰±0 J");
+        .fkey(1).expect("1.49241 80876 8⁳⁻¹⁰ J")
+        .fkey(2).expect("1.49241 80876 8⁳⁻¹⁰±4.6⁳⁻²⁰ J");
     step("Electron mass")
         .fkey(0).expect("me")
         .fkey(1).expect("9.10938 37139⁳⁻³¹ kg")
@@ -13761,12 +13761,12 @@ void tests::constants_menu()
         .fkey(2).expect("4.00260 32541 3±6.⁳⁻¹¹ u");
     step("Muon mass")
         .fkey(0).expect("mμ")
-        .fkey(1).expect("0.11342 89257 u")
-        .fkey(2).expect("0.11342 89257±0.00000 00025 u");
+        .fkey(1).expect("1.88353 1627⁳⁻²⁸ kg")
+        .fkey(2).expect("1.88353 1627⁳⁻²⁸±4.1⁳⁻³⁶ kg");
     step("Tau mass")
         .fkey(0).expect("mτ")
-        .fkey(1).expect("1.90754 u")
-        .fkey(2).expect("1.90754±0.00013 u");
+        .fkey(1).expect("3.16754⁳⁻²⁷ kg")
+        .fkey(2).expect("3.16754⁳⁻²⁷±2.2⁳⁻³¹ kg");
     step("Proton / electron mass ratio")
         .fkey(0).expect("mpme")
         .fkey(1).expect("1 836.15267 343")
@@ -13774,11 +13774,27 @@ void tests::constants_menu()
     step("Neutron to proton mass ratio")
         .fkey(0).expect("mnmp")
         .fkey(1).expect("1.00137 84194 6")
-        .fkey(2).expect("1.00137 84194 6±5.1⁳⁻¹⁰");
+        .fkey(2).expect("1.00137 84194 6±4.⁳⁻¹⁰");
     step("Electron relative atomic mass")
         .fkey(0).expect("Are")
         .fkey(1).expect("0.00054 85799 09")
         .fkey(2).expect("0.00054 85799 09±9.7⁳⁻¹⁵");
+    step("Neutron relative atomic mass")
+        .fkey(0).expect("Arn")
+        .fkey(1).expect("1.00866 49160 6")
+        .fkey(2).expect("1.00866 49160 6±4.⁳⁻¹⁰");
+    step("Proton relative atomic mass")
+        .fkey(0).expect("Arp")
+        .fkey(1).expect("1.00727 64665 8")
+        .fkey(2).expect("1.00727 64665 8±8.3⁳⁻¹²");
+    step("Muon relative atomic mass")
+        .fkey(0).expect("Arμ")
+        .fkey(1).expect("0.11342 89257")
+        .fkey(2).expect("0.11342 89257±0.00000 00025");
+    step("Tau relative atomic mass")
+        .fkey(0).expect("Arτ")
+        .fkey(1).expect("1.90754")
+        .fkey(2).expect("1.90754±0.00013");
 
 
     // ------------------------------------------------------------------------
