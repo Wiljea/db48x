@@ -13410,7 +13410,7 @@ void tests::constants_operations()
     step("Test silver ratio")
         .test(CLEAR, "\"δₛ\" CONST", ENTER).expect("2.41421 35623 7");
     step("Test atomic mass unit energy equivalent")
-        .test(CLEAR, "\"uc²\" CONST", ENTER).expect("1.49241 80876 9⁳⁻¹⁰ J");
+        .test(CLEAR, "\"uc²\" CONST", ENTER).expect("1.49241 80876 8⁳⁻¹⁰ J");
     step("Test neutron-proton mass ratio")
         .test(CLEAR, "\"mnmp\" CONST", ENTER).expect("1.00137 84194 6");
     step("Test electron magnetic moment / Bohr magneton ratio")
@@ -13813,8 +13813,8 @@ void tests::constants_menu()
         .fkey(2).expect("1.66053 90689 2⁳⁻²⁷±σ5.1⁳⁻³⁷ kg");
     step("Mass unit energy equivalent")
         .fkey(0).expect("uc²")
-        .fkey(1).expect("1.49241 80876 9⁳⁻¹⁰ J")
-        .fkey(2).expect("1.49241 80876 9⁳⁻¹⁰±σ0 J");
+        .fkey(1).expect("1.49241 80876 8⁳⁻¹⁰ J")
+        .fkey(2).expect("1.49241 80876 8⁳⁻¹⁰±σ4.6⁳⁻²⁰ J");
     step("Electron mass")
         .fkey(0).expect("me")
         .fkey(1).expect("9.10938 37139⁳⁻³¹ kg")
@@ -13845,12 +13845,12 @@ void tests::constants_menu()
         .fkey(2).expect("4.00260 32541 3±σ6.⁳⁻¹¹ u");
     step("Muon mass")
         .fkey(0).expect("mμ")
-        .fkey(1).expect("0.11342 89257 u")
-        .fkey(2).expect("0.11342 89257±σ0.00000 00025 u");
+        .fkey(1).expect("1.88353 1627⁳⁻²⁸ kg")
+        .fkey(2).expect("1.88353 1627⁳⁻²⁸±σ4.1⁳⁻³⁶ kg");
     step("Tau mass")
         .fkey(0).expect("mτ")
-        .fkey(1).expect("1.90754 u")
-        .fkey(2).expect("1.90754±σ0.00013 u");
+        .fkey(1).expect("3.16754⁳⁻²⁷ kg")
+        .fkey(2).expect("3.16754⁳⁻²⁷±σ2.2⁳⁻³¹ kg");
     step("Proton / electron mass ratio")
         .fkey(0).expect("mpme")
         .fkey(1).expect("1 836.15267 343")
@@ -13863,6 +13863,22 @@ void tests::constants_menu()
         .fkey(0).expect("Are")
         .fkey(1).expect("0.00054 85799 09")
         .fkey(2).expect("0.00054 85799 09±σ9.7⁳⁻¹⁵");
+    step("Neutron relative atomic mass")
+        .fkey(0).expect("Arn")
+        .fkey(1).expect("1.00866 49160 6")
+        .fkey(2).expect("1.00866 49160 6±σ4.⁳⁻¹⁰");
+    step("Proton relative atomic mass")
+        .fkey(0).expect("Arp")
+        .fkey(1).expect("1.00727 64665 8")
+        .fkey(2).expect("1.00727 64665 8±σ8.3⁳⁻¹²");
+    step("Muon relative atomic mass")
+        .fkey(0).expect("Arμ")
+        .fkey(1).expect("0.11342 89257")
+        .fkey(2).expect("0.11342 89257±σ0.00000 00025");
+    step("Tau relative atomic mass")
+        .fkey(0).expect("Arτ")
+        .fkey(1).expect("1.90754")
+        .fkey(2).expect("1.90754±σ0.00013");
 
 
     // ------------------------------------------------------------------------
@@ -14525,6 +14541,30 @@ void tests::statistics()
         step("2-variables StoΣ")
             .test("[1 2 3 4] StoΣ", ENTER).noerror()
             .test(CLEAR, "AVG", ENTER).expect("2 ¹/₂");
+        step("BestFit with decreasing data: linear law")
+            .test(CLEAR,
+                  "{ ΣPar ΣDat } PURGE "
+                  "CLΣ [ 1 10 ] Σ+ [ 2 8 ] Σ+ [ 3 6 ] Σ+ [ 4 4 ] Σ+ [ 5 2 ] Σ+ "
+                  "BestFit RegressionFormula", ENTER)
+            .expect("'-2·x+12'");
+        step("BestFit with decreasing data: power law")
+            .test(CLEAR,
+                  "CLΣ [ 1 100 ] Σ+ [ 2 50 ] Σ+ [ 4 25 ] Σ+ [ 5 20 ] Σ+ "
+                  "BestFit RegressionFormula 'ΣPar' RCL 5 GET", ENTER)
+            .expect("PowerFit");
+        step("BestFit with negative and zero data")
+            .test(CLEAR,
+                  "CLΣ [ -2 -3 ] Σ+ [ -1 -1 ] Σ+ [ 0 1 ] Σ+ [ 1 3 ] Σ+ "
+                  "BestFit RegressionFormula", ENTER)
+            .expect("'2·x+1'");
+        step("BestFit with negative values of y only: logarithmic law")
+            .test(CLEAR,
+                  "CLΣ [ 1 -1 ] Σ+ [ 2 0 ] Σ+ [ 4 1 ] Σ+ [ 8 2 ] Σ+ "
+                  "BestFit 'ΣPar' RCL 5 GET", ENTER)
+            .expect("LogarithmicFit");
+        step("BestFit with a single value of x")
+            .test(CLEAR, "CLΣ [ 1 1 ] Σ+ [ 1 2 ] Σ+ BestFit", ENTER)
+            .error("Divide by zero").clear_error();
         step("Cleanup")
             .test(CLEAR, "{ ΣPar ΣDat } PURGE", ENTER).noerror();
 
@@ -16671,7 +16711,8 @@ void tests::regression_checks()
         .test(CLEAR, "'Ⓓ' RCL", ENTER).want("Directory { ⓧ Z }")
         .test(CLEAR, "'AbCd' STOVX", ENTER).noerror()
         .test(CLEAR, "RCLVX", ENTER).expect("AbCd")
-        .test(CLEAR, "'Ⓓ' RCL", ENTER).want("Directory { ⓧ AbCd }");
+        .test(CLEAR, "'Ⓓ' RCL", ENTER).want("Directory { ⓧ AbCd }")
+        .test(CLEAR, "'x' STOVX", ENTER).noerror();
 
     step("Bug 1439: PPar premature range checking")
         .test(CLEAR, "20 30 XRange", ENTER)
