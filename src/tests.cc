@@ -776,6 +776,52 @@ void tests::shift_logic()
         .test(SHIFT, ENTER)
         .alpha(true)
         .lower(true);
+
+    step("Single-row menu")
+        .test(CLEAR, "SingleRowMenus MathMenu", ENTER).noerror()
+        .image_menus("menu-1row", 1);
+    step("Single-row menu shows the left-shifted labels")
+        .test(SHIFT).image_menus("menu-1row-left", 1);
+    step("Single-row menu shows the right-shifted labels")
+        .test(SHIFT).image_menus("menu-1row-right", 1);
+    step("Single-row menu returns to the unshifted labels")
+        .test(SHIFT).image_menus("menu-1row", 1);
+    step("Single-row menu: only one row of labels")
+        .test(CLEAR, "{ 11 22 33 } TMENU", ENTER).noerror()
+        .image_menus("menu-1row-short", 1);
+    step("Single-row menu: shift keeps the labels of the only row")
+        .test(SHIFT).image_menus("menu-1row-short", 1)
+        .test(SHIFT).image_menus("menu-1row-short", 1)
+        .test(SHIFT);
+    step("Single-row menu is cleared in an empty directory")
+        .test(CLEAR, "'EmptyDir' CRDIR EmptyDir VariablesMenu", ENTER)
+        .noerror()
+        .image_menus("menu-1row-empty", 1);
+    step("Colors of the rows in a single-row menu")
+        .test(CLEAR, "UPDIR ColorMenus MathMenu", ENTER).noerror()
+        .image_menus("menu-1row", 1)
+        .test(SHIFT).image_menus("menu-color-1row-left", 1)
+        .test(SHIFT).image_menus("menu-color-1row-right", 1)
+        .test(SHIFT);
+    step("Colors of the rows in a three-row menu")
+        .test(CLEAR, "ThreeRowsMenus MathMenu", ENTER).noerror()
+        .image_menus("menu-color-3rows", 3)
+        .test(SHIFT).image_menus("menu-color-3rows-left", 3)
+        .test(SHIFT).image_menus("menu-color-3rows-right", 3)
+        .test(SHIFT);
+    step("Colors of the rows in square menus")
+        .test(CLEAR, "SquareMenus", ENTER).noerror()
+        .image_menus("menu-color-square", 3)
+        .test(SHIFT).image_menus("menu-color-square-left", 3)
+        .test(SHIFT).image_menus("menu-color-square-right", 3)
+        .test(SHIFT)
+        .test(CLEAR, "SingleRowMenus", ENTER).noerror()
+        .test(SHIFT).image_menus("menu-color-square-1row", 1)
+        .test(SHIFT, SHIFT)
+        .test(CLEAR, "RoundedMenus", ENTER).noerror();
+    step("Return to three-row menus")
+        .test(CLEAR, "PlainMenus 'EmptyDir' PGDIR ThreeRowsMenus MainMenu", ENTER)
+        .noerror();
 }
 
 
@@ -12581,6 +12627,15 @@ void tests::online_help()
         .test(ENTER)
         .expect("3 000 km");
 
+    step("Next example with F5, even below the screen")
+        .test(CLEAR, "\"ExmnF2D\" HELP", ENTER, F5, F5, ENTER)
+        .editor("'x3*(x1-1)^2+x2' 1±0.5 0.5±0.5 1±1 ⓁExmnF2D")
+        .test(CLEAR, EXIT);
+    step("Previous example with F4")
+        .test(CLEAR, "\"ExmnF2D\" HELP", ENTER, F5, F5, F5, F4, F4, ENTER)
+        .editor("'(x1-1)^2+(x2-2)^2' 2±1 1±1 ⓁExmnF2D")
+        .test(CLEAR, EXIT);
+
     if (0)
         step("Deactivating flight recorder")
             .test(CLEAR, "\"help=0\" FlightRecorderConfigure", ENTER);
@@ -13410,7 +13465,7 @@ void tests::constants_operations()
     step("Test silver ratio")
         .test(CLEAR, "\"δₛ\" CONST", ENTER).expect("2.41421 35623 7");
     step("Test atomic mass unit energy equivalent")
-        .test(CLEAR, "\"uc²\" CONST", ENTER).expect("1.49241 80876 9⁳⁻¹⁰ J");
+        .test(CLEAR, "\"uc²\" CONST", ENTER).expect("1.49241 80876 8⁳⁻¹⁰ J");
     step("Test neutron-proton mass ratio")
         .test(CLEAR, "\"mnmp\" CONST", ENTER).expect("1.00137 84194 6");
     step("Test electron magnetic moment / Bohr magneton ratio")
@@ -13813,8 +13868,8 @@ void tests::constants_menu()
         .fkey(2).expect("1.66053 90689 2⁳⁻²⁷±σ5.1⁳⁻³⁷ kg");
     step("Mass unit energy equivalent")
         .fkey(0).expect("uc²")
-        .fkey(1).expect("1.49241 80876 9⁳⁻¹⁰ J")
-        .fkey(2).expect("1.49241 80876 9⁳⁻¹⁰±σ0 J");
+        .fkey(1).expect("1.49241 80876 8⁳⁻¹⁰ J")
+        .fkey(2).expect("1.49241 80876 8⁳⁻¹⁰±σ4.6⁳⁻²⁰ J");
     step("Electron mass")
         .fkey(0).expect("me")
         .fkey(1).expect("9.10938 37139⁳⁻³¹ kg")
@@ -13845,12 +13900,12 @@ void tests::constants_menu()
         .fkey(2).expect("4.00260 32541 3±σ6.⁳⁻¹¹ u");
     step("Muon mass")
         .fkey(0).expect("mμ")
-        .fkey(1).expect("0.11342 89257 u")
-        .fkey(2).expect("0.11342 89257±σ0.00000 00025 u");
+        .fkey(1).expect("1.88353 1627⁳⁻²⁸ kg")
+        .fkey(2).expect("1.88353 1627⁳⁻²⁸±σ4.1⁳⁻³⁶ kg");
     step("Tau mass")
         .fkey(0).expect("mτ")
-        .fkey(1).expect("1.90754 u")
-        .fkey(2).expect("1.90754±σ0.00013 u");
+        .fkey(1).expect("3.16754⁳⁻²⁷ kg")
+        .fkey(2).expect("3.16754⁳⁻²⁷±σ2.2⁳⁻³¹ kg");
     step("Proton / electron mass ratio")
         .fkey(0).expect("mpme")
         .fkey(1).expect("1 836.15267 343")
@@ -13863,6 +13918,22 @@ void tests::constants_menu()
         .fkey(0).expect("Are")
         .fkey(1).expect("0.00054 85799 09")
         .fkey(2).expect("0.00054 85799 09±σ9.7⁳⁻¹⁵");
+    step("Neutron relative atomic mass")
+        .fkey(0).expect("Arn")
+        .fkey(1).expect("1.00866 49160 6")
+        .fkey(2).expect("1.00866 49160 6±σ4.⁳⁻¹⁰");
+    step("Proton relative atomic mass")
+        .fkey(0).expect("Arp")
+        .fkey(1).expect("1.00727 64665 8")
+        .fkey(2).expect("1.00727 64665 8±σ8.3⁳⁻¹²");
+    step("Muon relative atomic mass")
+        .fkey(0).expect("Arμ")
+        .fkey(1).expect("0.11342 89257")
+        .fkey(2).expect("0.11342 89257±σ0.00000 00025");
+    step("Tau relative atomic mass")
+        .fkey(0).expect("Arτ")
+        .fkey(1).expect("1.90754")
+        .fkey(2).expect("1.90754±σ0.00013");
 
 
     // ------------------------------------------------------------------------
@@ -14525,6 +14596,30 @@ void tests::statistics()
         step("2-variables StoΣ")
             .test("[1 2 3 4] StoΣ", ENTER).noerror()
             .test(CLEAR, "AVG", ENTER).expect("2 ¹/₂");
+        step("BestFit with decreasing data: linear law")
+            .test(CLEAR,
+                  "{ ΣPar ΣDat } PURGE "
+                  "CLΣ [ 1 10 ] Σ+ [ 2 8 ] Σ+ [ 3 6 ] Σ+ [ 4 4 ] Σ+ [ 5 2 ] Σ+ "
+                  "BestFit RegressionFormula", ENTER)
+            .expect("'-2·x+12'");
+        step("BestFit with decreasing data: power law")
+            .test(CLEAR,
+                  "CLΣ [ 1 100 ] Σ+ [ 2 50 ] Σ+ [ 4 25 ] Σ+ [ 5 20 ] Σ+ "
+                  "BestFit RegressionFormula 'ΣPar' RCL 5 GET", ENTER)
+            .expect("PowerFit");
+        step("BestFit with negative and zero data")
+            .test(CLEAR,
+                  "CLΣ [ -2 -3 ] Σ+ [ -1 -1 ] Σ+ [ 0 1 ] Σ+ [ 1 3 ] Σ+ "
+                  "BestFit RegressionFormula", ENTER)
+            .expect("'2·x+1'");
+        step("BestFit with negative values of y only: logarithmic law")
+            .test(CLEAR,
+                  "CLΣ [ 1 -1 ] Σ+ [ 2 0 ] Σ+ [ 4 1 ] Σ+ [ 8 2 ] Σ+ "
+                  "BestFit 'ΣPar' RCL 5 GET", ENTER)
+            .expect("LogarithmicFit");
+        step("BestFit with a single value of x")
+            .test(CLEAR, "CLΣ [ 1 1 ] Σ+ [ 1 2 ] Σ+ BestFit", ENTER)
+            .error("Divide by zero").clear_error();
         step("Cleanup")
             .test(CLEAR, "{ ΣPar ΣDat } PURGE", ENTER).noerror();
 
@@ -16671,7 +16766,8 @@ void tests::regression_checks()
         .test(CLEAR, "'Ⓓ' RCL", ENTER).want("Directory { ⓧ Z }")
         .test(CLEAR, "'AbCd' STOVX", ENTER).noerror()
         .test(CLEAR, "RCLVX", ENTER).expect("AbCd")
-        .test(CLEAR, "'Ⓓ' RCL", ENTER).want("Directory { ⓧ AbCd }");
+        .test(CLEAR, "'Ⓓ' RCL", ENTER).want("Directory { ⓧ AbCd }")
+        .test(CLEAR, "'x' STOVX", ENTER).noerror();
 
     step("Bug 1439: PPar premature range checking")
         .test(CLEAR, "20 30 XRange", ENTER)

@@ -160,6 +160,8 @@ user_interface::user_interface()
       skipTopicSync(0),
       helpUpTarget(0),
       helpUpOffset(0),
+      helpTop(0),
+      helpEnd(0),
       force(false),
       dirtyMenu(false),
       dirtyStack(false),
@@ -1642,6 +1644,7 @@ bool user_interface::draw_menus()
 
     font_p font          = MenuFont;
     bool   square        = Settings.SquareMenus();
+    bool   colors        = Settings.ColorMenus();
     int    mh            = font->height() + 5 - square;
     int    mw            = (LCD_W - 10) / 6;
     int    sp            = (LCD_W - 5) - 6 * mw;
@@ -1652,6 +1655,7 @@ bool user_interface::draw_menus()
     bool   single        = menuStyle == object::ID_SingleRowMenus;
     bool   flat          = menuStyle == object::ID_FlatMenus;
     int    visiblePlanes = single ? 1 : planes;
+    int    firstPlane    = single && shplane < planes ? shplane : 0;
     uint   newMenuHeight = visiblePlanes * mh;
     if (newMenuHeight != menuHeight)
     {
@@ -1687,7 +1691,7 @@ bool user_interface::draw_menus()
     }
 
     settings::SaveTabWidth stw(0);
-    for (int plane = 0; plane < visiblePlanes; plane++)
+    for (int plane = firstPlane; plane < firstPlane + visiblePlanes; plane++)
     {
         cstring *labels = menuLabel[plane];
         if (help)
@@ -1709,10 +1713,6 @@ bool user_interface::draw_menus()
             labels = stackMenu + 6 * plane;
         }
 
-        if (single)
-            if (plane != shplane)
-                continue;
-
         int my = LCD_H - (plane * !single + 1) * mh + square;
         if (force || dirtyMenu)
         {
@@ -1731,22 +1731,39 @@ bool user_interface::draw_menus()
             if (animating)
                 draw_dirty(mrect);
 
-            bool alt = planes > 1 && plane != shplane;
+            bool alt = !single && planes > 1 && plane != shplane;
             pattern color = alt
                 ? Settings.RoundMenuBackground()
                 : Settings.RoundMenuForeground();
+
+            // Shifted rows can use the colors of the shift keys. The selected
+            // row among three has a black background, but colored labels.
+            bool    tinted = colors && plane > 0;
+            bool    filled = alt || (tinted && single);
+            pattern rowbg  = plane == 1 ? Settings.LeftShiftBackground()
+                                        : Settings.RightShiftBackground();
+            pattern rowfg  = plane == 1 ? Settings.LeftShiftForeground()
+                                        : Settings.RightShiftForeground();
+            if (tinted)
+                color = filled ? rowfg : rowbg;
 
             if (square)
             {
                 mrect.x2++;
                 mrect.y2++;
-                color = Settings.SquareMenuForeground();
-                pattern border = alt
+                color = tinted ? rowfg
+                               : pattern(Settings.SquareMenuForeground());
+                pattern border = alt && !colors
                     ? Settings.SkippedMenuBackground()
                     : Settings.SelectedMenuForeground();
+                // With colors, close the outline at the bottom of the screen
+                if (colors && mrect.y2 >= LCD_H)
+                    mrect.y2 = LCD_H - 1;
                 Screen.fill(mrect, border);
                 mrect.inset(1, 1);
-                Screen.fill(mrect, pattern(Settings.SquareMenuBackground()));
+                Screen.fill(mrect, tinted
+                            ? rowbg
+                            : pattern(Settings.SquareMenuBackground()));
                 if (!alt)
                 {
                     rect trect(x - mw/2-1, my, x + mw/2, my+1);
@@ -1768,8 +1785,8 @@ bool user_interface::draw_menus()
                 mrect.inset(-1, 1);
                 Screen.fill(mrect, bg);
                 mrect.inset(2, 0);
-                if (alt)
-                    Screen.fill(mrect, fg);
+                if (filled)
+                    Screen.fill(mrect, tinted ? rowbg : fg);
                 mrect.inset(0, -1);
             }
 
@@ -1851,7 +1868,7 @@ bool user_interface::draw_menus()
                     if (dossier)
                     {
                         pattern fldcol = Settings.FolderCornerForeground();
-                        if (alt || square)
+                        if (filled || square)
                             Screen.glyph(mkx+3, ty-3, marker, font, color);
                         trect.inset(-2,-2);
                         Screen.clip(trect);
@@ -1871,7 +1888,7 @@ bool user_interface::draw_menus()
             }
         }
     }
-    if (square && shplane < visiblePlanes)
+    if (square && (single || shplane < visiblePlanes))
     {
         int my = LCD_H - (shplane * !single + 1) * mh;
         pattern sel = Settings.SelectedMenuForeground();
@@ -2390,9 +2407,9 @@ rect user_interface::draw_busy_background()
     const font_p hdr_font = Settings.header_font();
     const size   h        = hdr_font->height() + 1;
     pattern      bg       = Settings.HeaderBackground();
-    rect         busy(busyLeft, 0, busyRight, h - 1);
-    Screen.fill(busy, bg);
-    return busy;
+    rect         busyRect(busyLeft, 0, busyRight, h - 1);
+    Screen.fill(busyRect, bg);
+    return busyRect;
 }
 
 
@@ -2413,20 +2430,20 @@ bool user_interface::draw_busy(unicode glyph, pattern color)
     if (freezeHeader || graphics)
         return false;
 
-    rect busy = draw_busy_background();
+    rect busyRect = draw_busy_background();
     if (glyph)
     {
         font_p hdr_font = Settings.header_font();
-        rect   clip        = Screen.clip();
-        Screen.clip(busy);
+        rect   clip     = Screen.clip();
+        Screen.clip(busyRect);
         time = program::read_time();
         size  w = hdr_font->width('M');
-        coord x = busy.x1 + time / 16 % (busy.width() - w);
-        coord y = busy.y1;
+        coord x = busyRect.x1 + time / 16 % (busyRect.width() - w);
+        coord y = busyRect.y1;
         Screen.glyph(x, y, glyph, hdr_font, color);
         Screen.clip(clip);
     }
-    draw_dirty(busy);
+    draw_dirty(busyRect);
     refresh_dirty();
     return true;
 }
@@ -4106,6 +4123,199 @@ static void help_log_link_at(file &hf, uint pos, cstring label)
 }
 
 
+static uint help_line_start(file &hf, uint pos)
+// ----------------------------------------------------------------------------
+//   Position of the start of the line that holds the given position
+// ----------------------------------------------------------------------------
+{
+    if (!pos)
+        return 0;
+    hf.seek(pos);
+    uint off = hf.rfind('\n');
+    return off ? hf.position() : 0;
+}
+
+
+static bool help_line_is(file &hf, uint start, cstring text)
+// ----------------------------------------------------------------------------
+//   Check if the line at the given position starts with the given text
+// ----------------------------------------------------------------------------
+{
+    hf.seek(start);
+    for (; *text; text++)
+    {
+        unicode c = hf.get();
+        if (c == '\r')
+            c = hf.get();
+        if (c >= 'A' && c <= 'Z')
+            c += 'a' - 'A';
+        if (c != unicode(byte(*text)))
+            return false;
+    }
+    return true;
+}
+
+
+static uint help_line_link(file &hf, uint start, uint from, uint to, bool first)
+// ----------------------------------------------------------------------------
+//   Find the first or last link of a line, strictly between two positions
+// ----------------------------------------------------------------------------
+//   Like for `topic`, the position of a link is right after its `[`.
+//   The file is left at the start of the next line if there is no link.
+{
+    uint    found = 0;
+    uint    open  = 0;
+    bool    code  = false;
+    unicode last  = '\n';
+    hf.seek(start);
+    for (unicode c = hf.get(); c && c != '\n'; c = hf.get())
+    {
+        uint pos = hf.position();
+        if (c == '`')
+            code = !code;
+        else if (c == '[' && !code && last != '!' && last != '\\')
+            open = pos;
+        else if (c == ']' && open)
+        {
+            if (hf.peek() == '(' && open > from && open < to)
+            {
+                found = open;
+                if (first)
+                    break;
+            }
+            open = 0;
+        }
+        last = c;
+    }
+    return found;
+}
+
+
+static uint help_block_start(file &hf, uint pos, bool example)
+// ----------------------------------------------------------------------------
+//   Start of the paragraph or list item to show for a link or an example
+// ----------------------------------------------------------------------------
+{
+    uint start = help_line_start(hf, pos);
+    if (example)
+    {
+        // Show the text that introduces the example, if there is one
+        uint text = start;
+        while (text && (text == start || help_line_is(hf, text, "\n")))
+            text = help_line_start(hf, text - 1);
+        if (help_line_is(hf, text, "```"))
+            return start;
+        start = text;
+    }
+    while (start                                &&
+           !help_line_is(hf, start, "* ")       &&
+           !help_line_is(hf, start, "- ")       &&
+           !help_line_is(hf, start, "#"))
+    {
+        uint before = help_line_start(hf, start - 1);
+        if (help_line_is(hf, before, "\n") || help_line_is(hf, before, "```"))
+            break;
+        start = before;
+    }
+    return start;
+}
+
+
+static bool help_example_pending(file &hf, uint pos, uint end)
+// ----------------------------------------------------------------------------
+//   Check if an example below the screen has its introduction on the screen
+// ----------------------------------------------------------------------------
+{
+    uint fence = pos ? help_line_start(hf, pos - 1) : 0;
+    return fence && help_line_start(hf, pos) == pos &&
+           help_line_is(hf, fence, "```rpl") &&
+           help_block_start(hf, fence, true) < end;
+}
+
+
+bool user_interface::help_link(bool forward)
+// ----------------------------------------------------------------------------
+//   Select the next or previous link or example, scroll to it if necessary
+// ----------------------------------------------------------------------------
+//   An example is selected by the position of its first line, and is always
+//   brought to the top of the screen, with the text that introduces it.
+{
+    // Start from the selection, or from what is shown if it scrolled away
+    uint from = topic;
+    if (from < helpTop)
+        from = helpTop;
+
+    uint found   = 0;
+    bool example = false;
+    uint start   = help_line_start(helpfile, from);
+    bool atcode  = from && start == from &&
+                   help_line_is(helpfile, help_line_start(helpfile, from - 1),
+                                "```rpl");
+
+    if (forward)
+    {
+        bool code = atcode;
+        while (!found)
+        {
+            if (help_line_is(helpfile, start, "```"))
+            {
+                bool rpl = help_line_is(helpfile, start, "```rpl");
+                code     = !code && !help_line_is(helpfile, start, "```\n");
+                example  = code && rpl;
+            }
+            uint to    = code ? 0 : ~0U;
+            uint link  = help_line_link(helpfile, start, from, to, true);
+            uint after = helpfile.position();
+            if (example && after > from)
+                found = after;
+            else
+                found = link;
+            example = example && found;
+            if (after <= start || !helpfile.peek())
+                break;
+            start = after;
+        }
+    }
+    else
+    {
+        bool code = false;
+        if (atcode)
+            start = help_line_start(helpfile, from - 1);
+        else
+            found = help_line_link(helpfile, start, 0, from, false);
+        while (!found && start)
+        {
+            uint before = help_line_start(helpfile, start - 1);
+            if (help_line_is(helpfile, before, "```"))
+            {
+                example = help_line_is(helpfile, before, "```rpl");
+                code    = !code && !example;
+                if (example)
+                    found = start;
+            }
+            else if (!code)
+            {
+                found = help_line_link(helpfile, before, 0, from, false);
+            }
+            start = before;
+        }
+    }
+    if (!found)
+        return false;
+
+    topic = found;
+    if (example || topic < helpTop || topic >= helpEnd)
+    {
+        uint pos = example ? help_line_start(helpfile, topic - 1) : topic;
+        help = help_block_start(helpfile, pos, example);
+        line = 0;
+    }
+    record(help, "Link %+s: topic=%u example=%u help=%u",
+           forward ? "down" : "up", topic, example, help);
+    return true;
+}
+
+
 bool user_interface::draw_help()
 // ----------------------------------------------------------------------------
 //    Draw the help content
@@ -4623,7 +4833,8 @@ restart:
                                     buffer[3] == '\n');
                         widx = 0;
 
-                        if (rpl)
+                        // The last example shown, unless one was selected
+                        if (rpl && (!codeStart || codeStart != topic))
                             codeStart = helpfile.position();
                     }
                 }
@@ -5041,8 +5252,18 @@ restart:
         style = restyle;
     }
 
-    if (!skipDraws && helpfile.position() < highlight)
+    helpTop = shown;
+    helpEnd = helpfile.position();
+    if (helpEnd <= highlight && help_example_pending(helpfile, highlight, helpEnd))
+    {
+        // The text of the selected example fills the screen: keep it selected
+        if (!codeStart)
+            codeStart = highlight;
+    }
+    else if (!skipDraws && helpEnd < highlight)
+    {
         highlight = lastTopic;
+    }
 
     if (skipDraws)
         highlight = topic;
@@ -5329,33 +5550,15 @@ bool user_interface::handle_help(int &key)
     case KEY_F4:
     case KEY_9:
     case KEY_DIV:
-        ++count;
-        record(help, "F4: before topic=%u help=%u line=%u count=%u",
-               topic, help, line, count);
-        help_log_raw(HELPFILE_NAME, topic, 4, 24, "F4: before");
-        while(count--)
-        {
-            helpfile.seek(topic);
-            uint before = topic;
-            topic = helpfile.rfind('[', '`');
-            record(help, "F4: rfind off=%u pos=%u (from %u)",
-                   topic, helpfile.position(), before);
-        }
-        topic  = helpfile.position();
-        skipTopicSync = 2;
-        help_log_link_at(helpfile, topic, "F4: after");
-        record(help, "F4: after help=%u line=%u topic=%u",
-               help, line, topic);
-        repeat = true;
-        dirtyHelp = true;
-        break;
     case KEY_F5:
     case KEY_3:
     case KEY_MUL:
-        helpfile.seek(topic);
-        while (count--)
-            helpfile.find('[', '`');
-        topic  = helpfile.position();
+        {
+            bool forward = key == KEY_F5 || key == KEY_3 || key == KEY_MUL;
+            while (count-- && help_link(forward))
+                /* Next link or example */;
+        }
+        helpUpTarget = 0;
         skipTopicSync = 2;
         repeat = true;
         dirtyHelp = true;
@@ -6960,7 +7163,6 @@ bool user_interface::handle_functions(int key, object_p objp, bool user)
             if (ty != object::ID_SelfInsert)
             {
             direct:
-                draw_busy();
                 if (autoComplete)
                 {
                     if (obj->insert() != object::OK)
